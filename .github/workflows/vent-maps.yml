@@ -2,50 +2,65 @@ name: Daily ventilation maps
 
 on:
   schedule:
-    - cron: '13 12 * * *'
-    - cron: '07 13 * * *'
-    - cron: '11 14 * * *'
-    - cron: '27 06 * * *'
-    - cron: '11 07 * * *'
-  workflow_dispatch:
+    # Times are UTC. KEEP YOUR CURRENT cron LINE(S) HERE - replace this one if it differs.
+    # Example: 13:30 UTC = 6:30 AM MST
+    - cron: '30 13 * * *'
+  workflow_dispatch:          # the "Run workflow" button on the Actions tab
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
+# Only one publish at a time; a new run waits for the one in progress to finish
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  build-and-publish:
+  # ---------------------------------------------------------------------------
+  # Job 1: run make_vent_maps.py and package the "site" folder
+  # ---------------------------------------------------------------------------
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
           cache: pip
 
-      - name: Install packages
+      - name: Install Python packages
         run: pip install -r requirements.txt
+
+      - name: Find the webpage address
+        id: pages
+        uses: actions/configure-pages@v5
 
       - name: Make the maps and webpage
         env:
-          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+          SITE_URL: ${{ steps.pages.outputs.base_url }}   # backup source for PSA boundaries
         run: python make_vent_maps.py
 
-      - uses: actions/configure-pages@v5
-
-      - uses: actions/upload-pages-artifact@v3
+      - name: Package the webpage
+        uses: actions/upload-pages-artifact@v4
         with:
           path: site
 
+  # ---------------------------------------------------------------------------
+  # Job 2: publish the package from Job 1 to GitHub Pages.
+  # Runs as its own job (GitHub's recommended setup) so the package is fully
+  # registered before publishing starts.
+  # ---------------------------------------------------------------------------
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Publish the webpage
         id: deployment
         uses: actions/deploy-pages@v4
