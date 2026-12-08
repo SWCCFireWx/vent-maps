@@ -20,7 +20,7 @@ RUN IT BY HAND (optional, on your own computer)
 -------------------------------------------------------------------------------------
  TROUBLESHOOTING — "something broke, where do I look?"
 -------------------------------------------------------------------------------------
- Open the failed GitHub run > build-and-publish > "Make the maps and webpage" and find
+ Open the failed GitHub run > build > "Make the maps and webpage" and find
  the last lines printed. Then match the message below:
 
  "Could not get PSA boundaries ..."

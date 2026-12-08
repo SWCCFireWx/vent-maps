@@ -15,8 +15,15 @@ Webpage: `https://<your-username>.github.io/vent-maps/`
 Actions tab > Daily ventilation maps > Run workflow > Run workflow (about 5–10 minutes).
 
 ## If a run shows a red X
-Click the run > build-and-publish > the step with the red X. The webpage keeps the last good
-version until a run succeeds.
+Each run has two jobs:
+- **build**: runs the Python script and packages the webpage. A red X here means the
+  script failed; open the "Make the maps and webpage" step and see the troubleshooting
+  notes at the top of `make_vent_maps.py`.
+- **deploy**: publishes the package to the webpage. A red X here is almost always a
+  GitHub-side problem. Start a **new** run (Run workflow) rather than "Re-run jobs";
+  re-running inside the same run can leave two "github-pages" packages and fail again.
+
+The webpage keeps the last good version until a run succeeds.
 
 ## Run it on your own computer
     pip install -r requirements.txt
